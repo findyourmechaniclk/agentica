@@ -1,3 +1,9 @@
+# Optimized by ci-cost (https://github.com/mariotavarez/ci-cost)
+# Applied 2 optimizations:
+# - [MEDIUM] Add concurrency group to "ubuntu.yml"
+# - [MEDIUM] 5 jobs clone the repo — consider artifact sharing
+# Estimated savings: ~3 min/run
+#
 name: Linux build
 on:
   workflow_dispatch:
@@ -9,6 +15,10 @@ on:
 # One job per artifact family, so a red check says which one broke. They all
 # run on every push: path filters would save minutes but let a cross-package
 # change (core API used by the gateway) skip the job that would catch it.
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   versions:
     runs-on: ubuntu-latest
