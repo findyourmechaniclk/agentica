@@ -9,6 +9,10 @@ on:
 # One job per artifact family, so a red check says which one broke. They all
 # run on every push: path filters would save minutes but let a cross-package
 # change (core API used by the gateway) skip the job that would catch it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   versions:
     runs-on: ubuntu-latest
@@ -114,7 +118,7 @@ jobs:
       - name: Build distributions
         run: |
           pip install build
-          python -m build --outdir dist .
+          python -m build --outdir dist . 
           python -m build --outdir dist gateway
           ls -l dist
       - name: Verify distribution contents
